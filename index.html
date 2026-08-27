@@ -220,6 +220,7 @@
 
 <section class="panel" id="offline" hidden aria-label="Offline storage">
   <h2>Take it off grid</h2>
+  <p class="statline" id="buildStat">build 3</p>
   <p class="statline" id="offStat">Checking what is stored.</p>
 
   <p>Boulder data is saved automatically the first time it loads, so the dots work without signal. Map tiles are the part you have to choose.</p>
@@ -271,7 +272,7 @@
   ["q","filterBtn","filters","filtersDone","offlineBtn","offline","offlineDone","locBtn",
    "gmin","gmax","area","swatches","badge","boot","bootMsg","sheet","sheetClose",
    "sName","sGrade","sMeta","sLinks","live","offStat","saveTiles","clearTiles",
-   "progWrap","progBar","progText"].forEach(function (id) {
+   "progWrap","progBar","progText","buildStat"].forEach(function (id) {
     el[id] = document.getElementById(id);
   });
 
@@ -594,7 +595,23 @@
     });
 
     el.live.textContent = list.length + " sectors available.";
+    reportBuild(list.length);
     drawAreas();
+  }
+
+  var sampleKeys = "";
+
+  function reportBuild(sectorCount) {
+    var bits = [];
+    bits.push("build 3");
+    bits.push(problems.length + " problems");
+    bits.push(sectorCount + " sectors");
+    bits.push("source: " + dataSource);
+    var html = bits.join(" / ");
+    if (!sectorCount && sampleKeys) {
+      html += "<br><em>fields seen: " + sampleKeys + "</em>";
+    }
+    el.buildStat.innerHTML = html;
   }
 
   function centroid(geom) {
@@ -614,6 +631,10 @@
   function ingestProblems(json) {
     problems = [];
     var colours = {};
+
+    if (json.features && json.features.length && json.features[0].properties) {
+      sampleKeys = Object.keys(json.features[0].properties).join(", ");
+    }
 
     (json.features || []).forEach(function (f) {
       var g = f.geometry;
